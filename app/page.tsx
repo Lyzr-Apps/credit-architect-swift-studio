@@ -1,25 +1,632 @@
+'use client'
+
 /**
- * MAIN PAGE - Build your UI here!
+ * Lyzr Credit Calculator
  *
- * FILE STRUCTURE:
- * - app/page.tsx         <- YOU ARE HERE - main page
- * - app/layout.tsx       <- root layout
- * - app/api/             <- API routes (server-side)
- * - components/ui/       <- shadcn/ui components
- * - lib/utils.ts         <- cn() helper
- * - lib/aiAgent.ts       <- AI agent client utilities
+ * Complete single-page application for calculating Lyzr platform credits
+ * based on AI project requirements.
  */
 
+import { useState } from 'react'
+import { callAIAgent } from '@/lib/aiAgent'
+import { copyToClipboard } from '@/lib/clipboard'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import { Textarea } from '@/components/ui/textarea'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Badge } from '@/components/ui/badge'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import {
+  Loader2,
+  RefreshCw,
+  Copy,
+  Check,
+  Bot,
+  Database,
+  Wrench,
+  MessageSquare,
+  Shield,
+  FileText,
+  DollarSign,
+  Sparkles
+} from 'lucide-react'
+
+// TypeScript interfaces based on test response data
+interface ModelRecommendation {
+  agent_role: string
+  model: string
+}
+
+interface TokenEstimates {
+  input_tokens_per_session: number
+  output_tokens_per_session: number
+}
+
+interface Architecture {
+  agent_count: number
+  session_count: number
+  knowledge_bases: number
+  tools: number
+  rai_required: boolean
+  model_recommendations: ModelRecommendation[]
+  token_estimates: TokenEstimates
+  reasoning?: string
+}
+
+interface CreationCosts {
+  agents: number
+  sessions: number
+  knowledge_bases: number
+  tools: number
+  rai: number
+  total: number
+}
+
+interface RetrievalCosts {
+  per_100_queries: number
+}
+
+interface ModelCosts {
+  input_cost_per_1k: number
+  output_cost_per_1k: number
+  estimated_monthly: number
+}
+
+interface CostBreakdown {
+  creation_costs: CreationCosts
+  retrieval_costs: RetrievalCosts
+  model_costs: ModelCosts
+  total_setup_credits: number
+  estimated_monthly_credits: number
+  breakdown_details?: string
+}
+
+interface CalculatorResult {
+  architecture: Architecture
+  cost_breakdown: CostBreakdown
+}
+
+const AGENT_ID = '69844d0f965bdd286943d48e' // Credit Calculator Manager
+const MIN_CHARS = 20
+const MAX_CHARS = 800
+
 export default function Home() {
+  const [problemStatement, setProblemStatement] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [result, setResult] = useState<CalculatorResult | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
+  const [isDark, setIsDark] = useState(true)
+
+  const charCount = problemStatement.length
+  const isValid = charCount >= MIN_CHARS && charCount <= MAX_CHARS
+
+  const handleCalculate = async () => {
+    if (!isValid) return
+
+    setLoading(true)
+    setError(null)
+    setResult(null)
+
+    try {
+      const response = await callAIAgent(problemStatement, AGENT_ID)
+
+      if (response.success && response.response.status === 'success') {
+        // Parse the result - manager returns markdown-wrapped JSON
+        let parsedResult = response.response.result
+
+        // If result is a string (markdown-wrapped JSON), parse it
+        if (typeof parsedResult === 'string') {
+          // Extract JSON from markdown code blocks
+          const jsonMatch = parsedResult.match(/```json\s*([\s\S]*?)\s*```/)
+          if (jsonMatch) {
+            const jsonData = JSON.parse(jsonMatch[1])
+            parsedResult = jsonData.result || jsonData
+          }
+        }
+
+        setResult(parsedResult as CalculatorResult)
+      } else {
+        setError(response.error || 'Failed to calculate credits. Please try again.')
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'An unexpected error occurred.')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleRecalculate = () => {
+    setResult(null)
+    setError(null)
+  }
+
+  const handleCopySummary = async () => {
+    if (!result) return
+
+    const summary = `Lyzr Credit Calculator - Cost Estimate
+
+Project: ${problemStatement.substring(0, 100)}${problemStatement.length > 100 ? '...' : ''}
+
+Architecture:
+- Agents: ${result.architecture.agent_count}
+- Sessions: ${result.architecture.session_count}
+- Knowledge Bases: ${result.architecture.knowledge_bases}
+- Tools: ${result.architecture.tools}
+- RAI Required: ${result.architecture.rai_required ? 'Yes' : 'No'}
+- Model: ${result.architecture.model_recommendations.map(m => m.model).join(', ')}
+
+Token Estimates:
+- Input Tokens/Session: ${result.architecture.token_estimates.input_tokens_per_session}
+- Output Tokens/Session: ${result.architecture.token_estimates.output_tokens_per_session}
+
+Cost Breakdown:
+- Setup Credits: $${result.cost_breakdown.total_setup_credits.toFixed(2)}
+- Monthly Credits (10k interactions): $${result.cost_breakdown.estimated_monthly_credits.toFixed(2)}
+
+Generated by Lyzr Credit Calculator`
+
+    const success = await copyToClipboard(summary)
+    if (success) {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    }
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 flex items-center justify-center">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold text-white mb-4">
-          Ready to Build Something Amazing!
-        </h1>
-        <p className="text-gray-300 text-lg">
-          Next.js + React + TypeScript + Tailwind CSS
-        </p>
+    <div className={isDark ? 'dark' : ''}>
+      <div className="min-h-screen bg-gradient-to-br from-slate-950 via-purple-950 to-slate-950 dark:from-slate-950 dark:via-purple-950 dark:to-slate-950">
+        {/* Header */}
+        <header className="border-b border-slate-800 bg-slate-950/50 backdrop-blur-sm sticky top-0 z-10">
+          <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-lg bg-purple-600 flex items-center justify-center">
+                <Sparkles className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-white">Lyzr Credit Calculator</h1>
+                <p className="text-sm text-slate-400">Estimate costs for your AI project</p>
+              </div>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsDark(!isDark)}
+              className="border-slate-700 text-slate-300 hover:text-white"
+            >
+              {isDark ? '🌙' : '☀️'}
+            </Button>
+          </div>
+        </header>
+
+        {/* Main Content */}
+        <main className="container mx-auto px-4 py-8 max-w-5xl">
+          {/* Input Card */}
+          <Card className="bg-slate-900/50 border-slate-800 backdrop-blur-sm shadow-xl mb-8">
+            <CardHeader>
+              <CardTitle className="text-white flex items-center gap-2">
+                <FileText className="h-5 w-5 text-purple-400" />
+                Describe Your AI Project
+              </CardTitle>
+              <CardDescription className="text-slate-400">
+                Tell us about your AI application requirements and we'll estimate the credits needed
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="relative">
+                <Textarea
+                  value={problemStatement}
+                  onChange={(e) => setProblemStatement(e.target.value)}
+                  placeholder="Describe your AI project... (e.g., 'I need a customer support chatbot that can answer questions from our help documentation and send follow-up emails to customers.')"
+                  className="min-h-[150px] resize-none bg-slate-950/50 border-slate-700 text-white placeholder:text-slate-500 focus:border-purple-500 focus:ring-purple-500/20"
+                  maxLength={MAX_CHARS}
+                  disabled={loading}
+                />
+                <div className="absolute bottom-3 right-3 text-xs text-slate-500">
+                  {charCount}/{MAX_CHARS}
+                  {charCount > 0 && charCount < MIN_CHARS && (
+                    <span className="text-amber-500 ml-2">
+                      (minimum {MIN_CHARS} characters)
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {error && (
+                <div className="bg-red-950/50 border border-red-800 rounded-lg p-4 text-red-200 text-sm">
+                  {error}
+                </div>
+              )}
+
+              <Button
+                onClick={handleCalculate}
+                disabled={!isValid || loading}
+                className="w-full bg-purple-600 hover:bg-purple-700 text-white font-medium py-6 text-lg disabled:opacity-50"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                    Designing architecture...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="mr-2 h-5 w-5" />
+                    Calculate Credits
+                  </>
+                )}
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Loading State */}
+          {loading && (
+            <Card className="bg-slate-900/50 border-slate-800 backdrop-blur-sm shadow-xl mb-8">
+              <CardHeader>
+                <Skeleton className="h-6 w-48 bg-slate-800" />
+                <Skeleton className="h-4 w-96 bg-slate-800 mt-2" />
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <Skeleton className="h-32 w-full bg-slate-800" />
+                <Skeleton className="h-64 w-full bg-slate-800" />
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Results Panel */}
+          {result && !loading && (
+            <>
+              {/* Architecture Blueprint */}
+              <Card className="bg-slate-900/50 border-slate-800 backdrop-blur-sm shadow-xl mb-8">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center gap-2">
+                    <Bot className="h-5 w-5 text-purple-400" />
+                    Architecture Blueprint
+                  </CardTitle>
+                  <CardDescription className="text-slate-400">
+                    Recommended system architecture for your project
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Component Summary */}
+                  <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <div className="bg-slate-950/50 rounded-lg p-4 border border-slate-800">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Bot className="h-4 w-4 text-blue-400" />
+                        <span className="text-xs text-slate-400">Agents</span>
+                      </div>
+                      <div className="text-2xl font-bold text-white">
+                        {result.architecture.agent_count}
+                      </div>
+                    </div>
+
+                    <div className="bg-slate-950/50 rounded-lg p-4 border border-slate-800">
+                      <div className="flex items-center gap-2 mb-2">
+                        <MessageSquare className="h-4 w-4 text-green-400" />
+                        <span className="text-xs text-slate-400">Sessions</span>
+                      </div>
+                      <div className="text-2xl font-bold text-white">
+                        {result.architecture.session_count}
+                      </div>
+                    </div>
+
+                    <div className="bg-slate-950/50 rounded-lg p-4 border border-slate-800">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Database className="h-4 w-4 text-purple-400" />
+                        <span className="text-xs text-slate-400">KBs</span>
+                      </div>
+                      <div className="text-2xl font-bold text-white">
+                        {result.architecture.knowledge_bases}
+                      </div>
+                    </div>
+
+                    <div className="bg-slate-950/50 rounded-lg p-4 border border-slate-800">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Wrench className="h-4 w-4 text-amber-400" />
+                        <span className="text-xs text-slate-400">Tools</span>
+                      </div>
+                      <div className="text-2xl font-bold text-white">
+                        {result.architecture.tools}
+                      </div>
+                    </div>
+
+                    <div className="bg-slate-950/50 rounded-lg p-4 border border-slate-800">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Shield className="h-4 w-4 text-red-400" />
+                        <span className="text-xs text-slate-400">RAI</span>
+                      </div>
+                      <div className="text-2xl font-bold text-white">
+                        {result.architecture.rai_required ? 'Yes' : 'No'}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Model Recommendations */}
+                  <div>
+                    <h3 className="text-sm font-medium text-slate-300 mb-3">Model Allocation</h3>
+                    <div className="bg-slate-950/50 rounded-lg border border-slate-800 overflow-hidden">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="border-slate-800 hover:bg-slate-900/50">
+                            <TableHead className="text-slate-400">Agent Role</TableHead>
+                            <TableHead className="text-slate-400">Recommended Model</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {result.architecture.model_recommendations.map((rec, idx) => (
+                            <TableRow key={idx} className="border-slate-800 hover:bg-slate-900/50">
+                              <TableCell className="text-white font-medium">
+                                {rec.agent_role}
+                              </TableCell>
+                              <TableCell>
+                                <Badge variant="secondary" className="bg-purple-900/50 text-purple-200 border-purple-800">
+                                  {rec.model}
+                                </Badge>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </div>
+
+                  {/* Token Estimates */}
+                  <div>
+                    <h3 className="text-sm font-medium text-slate-300 mb-3">Token Estimates</h3>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="bg-slate-950/50 rounded-lg p-4 border border-slate-800">
+                        <div className="text-xs text-slate-400 mb-1">Input Tokens/Session</div>
+                        <div className="text-xl font-bold text-white">
+                          {result.architecture.token_estimates.input_tokens_per_session.toLocaleString()}
+                        </div>
+                      </div>
+                      <div className="bg-slate-950/50 rounded-lg p-4 border border-slate-800">
+                        <div className="text-xs text-slate-400 mb-1">Output Tokens/Session</div>
+                        <div className="text-xl font-bold text-white">
+                          {result.architecture.token_estimates.output_tokens_per_session.toLocaleString()}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Reasoning (if available) */}
+                  {result.architecture.reasoning && (
+                    <div className="bg-slate-950/50 rounded-lg p-4 border border-slate-800">
+                      <div className="text-xs text-slate-400 mb-2">Architecture Reasoning</div>
+                      <div className="text-sm text-slate-300">
+                        {result.architecture.reasoning}
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Cost Breakdown */}
+              <Card className="bg-slate-900/50 border-slate-800 backdrop-blur-sm shadow-xl mb-8">
+                <CardHeader>
+                  <CardTitle className="text-white flex items-center gap-2">
+                    <DollarSign className="h-5 w-5 text-green-400" />
+                    Cost Breakdown
+                  </CardTitle>
+                  <CardDescription className="text-slate-400">
+                    Detailed credit pricing for your project
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {/* Creation Costs */}
+                  <div>
+                    <h3 className="text-sm font-medium text-slate-300 mb-3">Setup Costs</h3>
+                    <div className="bg-slate-950/50 rounded-lg border border-slate-800 overflow-hidden">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="border-slate-800 hover:bg-slate-900/50">
+                            <TableHead className="text-slate-400">Component</TableHead>
+                            <TableHead className="text-slate-400 text-right">Quantity</TableHead>
+                            <TableHead className="text-slate-400 text-right">Unit Price</TableHead>
+                            <TableHead className="text-slate-400 text-right">Subtotal</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {result.architecture.agent_count > 0 && (
+                            <TableRow className="border-slate-800 hover:bg-slate-900/50">
+                              <TableCell className="text-white">Agents</TableCell>
+                              <TableCell className="text-white text-right">
+                                {result.architecture.agent_count}
+                              </TableCell>
+                              <TableCell className="text-white text-right">
+                                ${(result.cost_breakdown.creation_costs.agents / result.architecture.agent_count).toFixed(2)}
+                              </TableCell>
+                              <TableCell className="text-white text-right font-medium">
+                                ${result.cost_breakdown.creation_costs.agents.toFixed(2)}
+                              </TableCell>
+                            </TableRow>
+                          )}
+                          {result.architecture.session_count > 0 && (
+                            <TableRow className="border-slate-800 hover:bg-slate-900/50">
+                              <TableCell className="text-white">Sessions</TableCell>
+                              <TableCell className="text-white text-right">
+                                {result.architecture.session_count}
+                              </TableCell>
+                              <TableCell className="text-white text-right">
+                                ${(result.cost_breakdown.creation_costs.sessions / result.architecture.session_count).toFixed(2)}
+                              </TableCell>
+                              <TableCell className="text-white text-right font-medium">
+                                ${result.cost_breakdown.creation_costs.sessions.toFixed(2)}
+                              </TableCell>
+                            </TableRow>
+                          )}
+                          {result.architecture.knowledge_bases > 0 && (
+                            <TableRow className="border-slate-800 hover:bg-slate-900/50">
+                              <TableCell className="text-white">Knowledge Bases</TableCell>
+                              <TableCell className="text-white text-right">
+                                {result.architecture.knowledge_bases}
+                              </TableCell>
+                              <TableCell className="text-white text-right">
+                                ${(result.cost_breakdown.creation_costs.knowledge_bases / result.architecture.knowledge_bases).toFixed(2)}
+                              </TableCell>
+                              <TableCell className="text-white text-right font-medium">
+                                ${result.cost_breakdown.creation_costs.knowledge_bases.toFixed(2)}
+                              </TableCell>
+                            </TableRow>
+                          )}
+                          {result.architecture.tools > 0 && (
+                            <TableRow className="border-slate-800 hover:bg-slate-900/50">
+                              <TableCell className="text-white">Tools</TableCell>
+                              <TableCell className="text-white text-right">
+                                {result.architecture.tools}
+                              </TableCell>
+                              <TableCell className="text-white text-right">
+                                ${(result.cost_breakdown.creation_costs.tools / result.architecture.tools).toFixed(2)}
+                              </TableCell>
+                              <TableCell className="text-white text-right font-medium">
+                                ${result.cost_breakdown.creation_costs.tools.toFixed(2)}
+                              </TableCell>
+                            </TableRow>
+                          )}
+                          {result.architecture.rai_required && result.cost_breakdown.creation_costs.rai > 0 && (
+                            <TableRow className="border-slate-800 hover:bg-slate-900/50">
+                              <TableCell className="text-white">RAI</TableCell>
+                              <TableCell className="text-white text-right">1</TableCell>
+                              <TableCell className="text-white text-right">
+                                ${result.cost_breakdown.creation_costs.rai.toFixed(2)}
+                              </TableCell>
+                              <TableCell className="text-white text-right font-medium">
+                                ${result.cost_breakdown.creation_costs.rai.toFixed(2)}
+                              </TableCell>
+                            </TableRow>
+                          )}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </div>
+
+                  {/* Model & Retrieval Costs */}
+                  <div>
+                    <h3 className="text-sm font-medium text-slate-300 mb-3">Operational Costs (per month at 10k interactions)</h3>
+                    <div className="bg-slate-950/50 rounded-lg border border-slate-800 overflow-hidden">
+                      <Table>
+                        <TableHeader>
+                          <TableRow className="border-slate-800 hover:bg-slate-900/50">
+                            <TableHead className="text-slate-400">Cost Type</TableHead>
+                            <TableHead className="text-slate-400 text-right">Rate</TableHead>
+                            <TableHead className="text-slate-400 text-right">Monthly Cost</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          <TableRow className="border-slate-800 hover:bg-slate-900/50">
+                            <TableCell className="text-white">Model Input Tokens</TableCell>
+                            <TableCell className="text-white text-right">
+                              ${result.cost_breakdown.model_costs.input_cost_per_1k.toFixed(2)}/1k
+                            </TableCell>
+                            <TableCell className="text-white text-right font-medium">
+                              -
+                            </TableCell>
+                          </TableRow>
+                          <TableRow className="border-slate-800 hover:bg-slate-900/50">
+                            <TableCell className="text-white">Model Output Tokens</TableCell>
+                            <TableCell className="text-white text-right">
+                              ${result.cost_breakdown.model_costs.output_cost_per_1k.toFixed(2)}/1k
+                            </TableCell>
+                            <TableCell className="text-white text-right font-medium">
+                              ${result.cost_breakdown.model_costs.estimated_monthly.toFixed(2)}
+                            </TableCell>
+                          </TableRow>
+                          {result.cost_breakdown.retrieval_costs.per_100_queries > 0 && (
+                            <TableRow className="border-slate-800 hover:bg-slate-900/50">
+                              <TableCell className="text-white">Retrieval</TableCell>
+                              <TableCell className="text-white text-right">
+                                ${result.cost_breakdown.retrieval_costs.per_100_queries.toFixed(2)}/100 queries
+                              </TableCell>
+                              <TableCell className="text-white text-right font-medium">
+                                ${(result.cost_breakdown.retrieval_costs.per_100_queries * 100).toFixed(2)}
+                              </TableCell>
+                            </TableRow>
+                          )}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </div>
+
+                  {/* Total Cost Summary */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="bg-gradient-to-br from-purple-900/50 to-purple-950/50 rounded-lg p-6 border border-purple-800">
+                      <div className="text-sm text-purple-200 mb-2">Total Setup Credits</div>
+                      <div className="text-3xl font-bold text-white">
+                        ${result.cost_breakdown.total_setup_credits.toFixed(2)}
+                      </div>
+                      <div className="text-xs text-purple-300 mt-1">One-time cost</div>
+                    </div>
+
+                    <div className="bg-gradient-to-br from-green-900/50 to-green-950/50 rounded-lg p-6 border border-green-800">
+                      <div className="text-sm text-green-200 mb-2">Est. Monthly Credits</div>
+                      <div className="text-3xl font-bold text-white">
+                        ${result.cost_breakdown.estimated_monthly_credits.toFixed(2)}
+                      </div>
+                      <div className="text-xs text-green-300 mt-1">At 10k interactions/month</div>
+                    </div>
+                  </div>
+
+                  {/* Breakdown Details */}
+                  {result.cost_breakdown.breakdown_details && (
+                    <div className="bg-slate-950/50 rounded-lg p-4 border border-slate-800">
+                      <div className="text-xs text-slate-400 mb-2">Calculation Details</div>
+                      <div className="text-sm text-slate-300">
+                        {result.cost_breakdown.breakdown_details}
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Action Bar */}
+              <div className="flex flex-col md:flex-row gap-3">
+                <Button
+                  onClick={handleRecalculate}
+                  variant="ghost"
+                  className="flex-1 border border-slate-700 hover:bg-slate-800 text-white"
+                >
+                  <RefreshCw className="mr-2 h-4 w-4" />
+                  Recalculate
+                </Button>
+
+                <Button
+                  onClick={handleCopySummary}
+                  variant="outline"
+                  className="flex-1 border-slate-700 hover:bg-slate-800 text-white"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="mr-2 h-4 w-4 text-green-400" />
+                      Copied!
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="mr-2 h-4 w-4" />
+                      Copy Summary
+                    </>
+                  )}
+                </Button>
+
+                <Button
+                  variant="outline"
+                  className="flex-1 border-slate-700 hover:bg-slate-800 text-white"
+                  onClick={() => {
+                    alert('PDF export functionality would be implemented here')
+                  }}
+                >
+                  <FileText className="mr-2 h-4 w-4" />
+                  Export PDF
+                </Button>
+              </div>
+            </>
+          )}
+        </main>
+
+        {/* Footer */}
+        <footer className="border-t border-slate-800 bg-slate-950/50 backdrop-blur-sm mt-12 py-6">
+          <div className="container mx-auto px-4 text-center text-slate-500 text-sm">
+            <p>Powered by Lyzr Platform | Credit estimates based on standard usage patterns</p>
+          </div>
+        </footer>
       </div>
     </div>
   )

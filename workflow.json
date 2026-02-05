@@ -1,0 +1,105 @@
+{
+  "workflow_name": "Lyzr Credit Calculator",
+  "workflow_type": "manager-subagent",
+  "nodes": [
+    {
+      "id": "input_node",
+      "type": "Input",
+      "label": "User Problem Statement",
+      "nodeCategory": "input"
+    },
+    {
+      "id": "credit_calculator_manager",
+      "type": "Agent",
+      "label": "Credit Calculator Manager",
+      "nodeCategory": "agent",
+      "agent_id": "69844d0f965bdd286943d48e",
+      "agent_name": "Credit Calculator Manager",
+      "agent_role": "Workflow Coordinator"
+    },
+    {
+      "id": "architecture_designer_agent",
+      "type": "Agent",
+      "label": "Architecture Designer Agent",
+      "nodeCategory": "agent",
+      "agent_id": "69844cdd688ff1cedc21f2c7",
+      "agent_name": "Architecture Designer Agent",
+      "agent_role": "AI Architecture Analyst"
+    },
+    {
+      "id": "cost_calculator_agent",
+      "type": "Agent",
+      "label": "Cost Calculator Agent",
+      "nodeCategory": "agent",
+      "agent_id": "69844cf6cee40491f2162937",
+      "agent_name": "Cost Calculator Agent",
+      "agent_role": "Credit Cost Analyst"
+    },
+    {
+      "id": "output_node",
+      "type": "Output",
+      "label": "Credit Estimate Output",
+      "nodeCategory": "end"
+    }
+  ],
+  "edges": [
+    {
+      "source": "input_node",
+      "target": "credit_calculator_manager"
+    },
+    {
+      "source": "credit_calculator_manager",
+      "target": "architecture_designer_agent"
+    },
+    {
+      "source": "architecture_designer_agent",
+      "target": "cost_calculator_agent"
+    },
+    {
+      "source": "cost_calculator_agent",
+      "target": "credit_calculator_manager"
+    },
+    {
+      "source": "credit_calculator_manager",
+      "target": "output_node"
+    }
+  ],
+  "agents": {
+    "manager": {
+      "agent_id": "69844d0f965bdd286943d48e",
+      "name": "Credit Calculator Manager",
+      "description": "Coordinates architecture design and cost calculation workflow, aggregates final output with both architecture specs and cost breakdown",
+      "role": "Workflow Coordinator",
+      "model": "gpt-4o-mini",
+      "provider": "OpenAI",
+      "temperature": 0.3,
+      "top_p": 1,
+      "managed_agents": [
+        "69844cdd688ff1cedc21f2c7",
+        "69844cf6cee40491f2162937"
+      ]
+    },
+    "sub_agents": [
+      {
+        "agent_id": "69844cdd688ff1cedc21f2c7",
+        "name": "Architecture Designer Agent",
+        "description": "Analyzes problem statements to design optimal agent architecture - determines number of agents, sessions, knowledge bases, tools, RAI requirements, model selections per agent, and estimates input/output token usage",
+        "role": "AI Architecture Analyst",
+        "model": "gpt-4o-mini",
+        "provider": "OpenAI",
+        "temperature": 0.4,
+        "top_p": 1
+      },
+      {
+        "agent_id": "69844cf6cee40491f2162937",
+        "name": "Cost Calculator Agent",
+        "description": "Receives architecture specifications and applies Lyzr pricing model to generate itemized cost breakdown including creation costs, retrieval costs, and model token costs",
+        "role": "Credit Cost Analyst",
+        "model": "gpt-4o-mini",
+        "provider": "OpenAI",
+        "temperature": 0.2,
+        "top_p": 1
+      }
+    ]
+  }
+}

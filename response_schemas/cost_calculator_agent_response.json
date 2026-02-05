@@ -1,0 +1,94 @@
+{
+  "agent_name": "Cost Calculator Agent",
+  "agent_id": "69844cf6cee40491f2162937",
+  "agent_purpose": "cost_calculation",
+  "description": "Cost Calculator Agent calculates precise credit costs using Lyzr pricing model with itemized breakdowns",
+  "response_schema": {
+    "status": "string",
+    "result": {
+      "creation_costs": {
+        "agents": "number",
+        "sessions": "number",
+        "knowledge_bases": "number",
+        "tools": "number",
+        "rai": "number",
+        "total": "number"
+      },
+      "retrieval_costs": {
+        "per_100_queries": "number"
+      },
+      "model_costs": {
+        "input_cost_per_1k": "number",
+        "output_cost_per_1k": "number",
+        "estimated_monthly": "number"
+      },
+      "total_setup_credits": "number",
+      "estimated_monthly_credits": "number",
+      "breakdown_details": "string"
+    },
+    "metadata": {
+      "agent_name": "string",
+      "timestamp": "string"
+    }
+  },
+  "example_response": {
+    "status": "success",
+    "result": {
+      "creation_costs": {
+        "agents": 0.8,
+        "sessions": 0.5,
+        "knowledge_bases": 0.5,
+        "tools": 0.2,
+        "rai": 0,
+        "total": 2.0
+      },
+      "retrieval_costs": {
+        "per_100_queries": 0
+      },
+      "model_costs": {
+        "input_cost_per_1k": 0.075,
+        "output_cost_per_1k": 0.18,
+        "estimated_monthly": 7.5
+      },
+      "total_setup_credits": 2.0,
+      "estimated_monthly_credits": 7.5,
+      "breakdown_details": "Creation costs include 2 agents at $0.40 each, 5 sessions at $0.10 each, 1 knowledge base at $0.50, and 1 tool at $0.20. RAI not required. Model costs calculated based on 10,000 estimated interactions per month with input/output token costs based on provided token estimates."
+    },
+    "metadata": {
+      "agent_name": "Cost Calculator Agent",
+      "timestamp": "2023-10-03T12:00:00Z"
+    }
+  },
+  "is_actual_tested": true,
+  "test_timestamp": "2026-02-05T07:57:59.778160",
+  "test_message_used": "Hello, provide a sample response",
+  "actual_test_response": {
+    "status": "success",
+    "result": {
+      "creation_costs": {
+        "agents": 0.8,
+        "sessions": 0.5,
+        "knowledge_bases": 0.5,
+        "tools": 0.2,
+        "rai": 0,
+        "total": 2.0
+      },
+      "retrieval_costs": {
+        "per_100_queries": 0
+      },
+      "model_costs": {
+        "input_cost_per_1k": 0.075,
+        "output_cost_per_1k": 0.18,
+        "estimated_monthly": 7.5
+      },
+      "total_setup_credits": 2.0,
+      "estimated_monthly_credits": 7.5,
+      "breakdown_details": "Creation costs include 2 agents at $0.40 each, 5 sessions at $0.10 each, 1 knowledge base at $0.50, and 1 tool at $0.20. RAI not required. Model costs calculated based on 10,000 estimated interactions per month with input/output token costs based on provided token estimates."
+    },
+    "metadata": {
+      "agent_name": "Cost Calculator Agent",
+      "timestamp": "2023-10-03T12:00:00Z"
+    }
+  },
+  "test_passed": true
+}

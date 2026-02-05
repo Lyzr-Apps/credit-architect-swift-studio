@@ -1,0 +1,93 @@
+{
+  "agent_name": "Architecture Designer Agent",
+  "agent_id": "69844cdd688ff1cedc21f2c7",
+  "agent_purpose": "architecture_design",
+  "description": "Architecture Designer Agent analyzes problem statements and designs optimal agent architectures with component counts and token estimates",
+  "response_schema": {
+    "status": "string",
+    "result": {
+      "agent_count": "number",
+      "session_count": "number",
+      "knowledge_bases": "number",
+      "tools": "number",
+      "rai_required": "boolean",
+      "model_recommendations": [
+        {
+          "agent_role": "string",
+          "model": "string"
+        }
+      ],
+      "token_estimates": {
+        "input_tokens_per_session": "number",
+        "output_tokens_per_session": "number"
+      },
+      "reasoning": "string"
+    },
+    "metadata": {
+      "agent_name": "string",
+      "timestamp": "string"
+    }
+  },
+  "example_response": {
+    "status": "success",
+    "result": {
+      "agent_count": 2,
+      "session_count": 5,
+      "knowledge_bases": 1,
+      "tools": 1,
+      "rai_required": true,
+      "model_recommendations": [
+        {
+          "agent_role": "Customer Support Chatbot",
+          "model": "gpt-4o"
+        },
+        {
+          "agent_role": "Email Follow-up Agent",
+          "model": "gpt-4o-mini"
+        }
+      ],
+      "token_estimates": {
+        "input_tokens_per_session": 100,
+        "output_tokens_per_session": 150
+      },
+      "reasoning": "Two agents are needed to handle the customer queries and follow-ups separately, allowing for simultaneous management of multiple sessions. A knowledge base is required for document searching to assist with answering questions. The RAI requirement is indicated for content moderation of the customer interactions, and the model selections reflect the complexity of the tasks."
+    },
+    "metadata": {
+      "agent_name": "Architecture Designer Agent",
+      "timestamp": "2023-10-05T12:00:00Z"
+    }
+  },
+  "is_actual_tested": true,
+  "test_timestamp": "2026-02-05T07:57:49.433449",
+  "test_message_used": "Hello, provide a sample response",
+  "actual_test_response": {
+    "status": "success",
+    "result": {
+      "agent_count": 2,
+      "session_count": 5,
+      "knowledge_bases": 1,
+      "tools": 1,
+      "rai_required": true,
+      "model_recommendations": [
+        {
+          "agent_role": "Customer Support Chatbot",
+          "model": "gpt-4o"
+        },
+        {
+          "agent_role": "Email Follow-up Agent",
+          "model": "gpt-4o-mini"
+        }
+      ],
+      "token_estimates": {
+        "input_tokens_per_session": 100,
+        "output_tokens_per_session": 150
+      },
+      "reasoning": "Two agents are needed to handle the customer queries and follow-ups separately, allowing for simultaneous management of multiple sessions. A knowledge base is required for document searching to assist with answering questions. The RAI requirement is indicated for content moderation of the customer interactions, and the model selections reflect the complexity of the tasks."
+    },
+    "metadata": {
+      "agent_name": "Architecture Designer Agent",
+      "timestamp": "2023-10-05T12:00:00Z"
+    }
+  },
+  "test_passed": true
+}

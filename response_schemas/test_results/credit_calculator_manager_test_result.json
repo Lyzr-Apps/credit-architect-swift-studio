@@ -1,0 +1,15 @@
+{
+  "agent_name": "Credit Calculator Manager",
+  "agent_id": "69844d0f965bdd286943d48e",
+  "test_message": "I need a customer support chatbot that can answer questions from our help documentation and send follow-up emails to customers.",
+  "expected_purpose": "manager",
+  "timestamp": "2026-02-05T07:57:33.418054",
+  "is_valid_json": false,
+  "validation_errors": [
+    "Response is not valid JSON: Expecting value: line 1 column 1 (char 0)"
+  ],
+  "actual_response": {
+    "raw_text": "```json\n{\n  \"status\": \"success\",\n  \"result\": {\n    \"architecture\": {\n      \"agent_count\": 3,\n      \"session_count\": 5,\n      \"knowledge_bases\": 1,\n      \"tools\": 2,\n      \"rai_required\": true,\n      \"model_recommendations\": [\n        {\"agent_role\": \"customer_support_chatbot\", \"model\": \"gpt-4o\"},\n        {\"agent_role\": \"email_follow_up_agent\", \"model\": \"gpt-4o-mini\"},\n        {\"agent_role\": \"document_search_agent\", \"model\": \"gpt-4o\"}\n      ],\n      \"token_estimates\": {\n        \"input_tokens_per_session\": 150,\n        \"output_tokens_per_session\": 200\n      }\n    },\n    \"cost_breakdown\": {\n      \"creation_costs\": {\n        \"agents\": 1,\n        \"sessions\": 1,\n        \"knowledge_bases\": 1,\n        \"tools\": 1,\n        \"rai\": 0,\n        \"total\": 1.70\n      },\n      \"retrieval_costs\": {\n        \"per_100_queries\": 0.15\n      },\n      \"model_costs\": {\n        \"input_cost_per_1k\": 2.50,\n        \"output_cost_per_1k\": 10.00,\n        \"estimated_monthly\": 125.00\n      },\n      \"total_setup_credits\": 1.70,\n      \"estimated_monthly_credits\": 125.15\n    }\n  },\n  \"metadata\": {\n    \"agent_name\": \"Credit Calculator Manager\",\n    \"timestamp\": \"2023-10-10T12:00:00Z\"\n  }\n}\n```"
+  },
+  "raw_response": "```json\n{\n  \"status\": \"success\",\n  \"result\": {\n    \"architecture\": {\n      \"agent_count\": 3,\n      \"session_count\": 5,\n      \"knowledge_bases\": 1,\n      \"tools\": 2,\n      \"rai_required\": true,\n      \"model_recommendations\": [\n        {\"agent_role\": \"customer_support_chatbot\", \"model\": \"gpt-4o\"},\n        {\"agent_role\": \"email_follow_up_agent\", \"model\": \"gpt-4o-mini\"},\n        {\"agent_role\": \"document_search_agent\", \"model\": \"gpt-4o\"}\n      ],\n      \"token_estimates\": {\n        \"input_tokens_per_session\": 150,\n        \"output_tokens_per_session\": 200\n      }\n    },\n    \"cost_breakdown\": {\n      \"creation_costs\": {\n        \"agents\": 1,\n        \"sessions\": 1,\n        \"knowledge_bases\": 1,\n        \"tools\": 1,\n        \"rai\": 0,\n        \"total\": 1.70\n      },\n      \"retrieval_costs\": {\n        \"per_100_queries\": 0.15\n      },\n      \"model_costs\": {\n        \"input_cost_per_1k\": 2.50,\n        \"output_cost_per_1k\": 10.00,\n        \"estimated_monthly\": 125.00\n      },\n      \"total_setup_credits\": 1.70,\n      \"estimated_monthly_credits\": 125.15\n    }\n  },\n  \"metadata\": {\n    \"agent_name\": \"Credit Calculator Manager\",\n    \"timestamp\": \"2023-10-10T12:00:00Z\"\n  }\n}\n```"
+}

@@ -1,0 +1,42 @@
+{
+  "workflow_name": "Lyzr Credit Calculator",
+  "workflow_type": "manager-subagent",
+  "created_at": "2026-02-05",
+  "agents": {
+    "manager": {
+      "agent_id": "69844d0f965bdd286943d48e",
+      "name": "Credit Calculator Manager",
+      "role": "Workflow Coordinator",
+      "type": "manager"
+    },
+    "sub_agents": [
+      {
+        "agent_id": "69844cdd688ff1cedc21f2c7",
+        "name": "Architecture Designer Agent",
+        "role": "AI Architecture Analyst",
+        "type": "sub-agent"
+      },
+      {
+        "agent_id": "69844cf6cee40491f2162937",
+        "name": "Cost Calculator Agent",
+        "role": "Credit Cost Analyst",
+        "type": "sub-agent"
+      }
+    ]
+  },
+  "workflow_structure": {
+    "entry_point": "Credit Calculator Manager",
+    "execution_flow": [
+      "Input → Credit Calculator Manager",
+      "Manager → Architecture Designer Agent",
+      "Architecture Designer → Cost Calculator Agent",
+      "Cost Calculator → Manager (aggregation)",
+      "Manager → Output"
+    ]
+  },
+  "agent_ids": [
+    "69844d0f965bdd286943d48e",
+    "69844cdd688ff1cedc21f2c7",
+    "69844cf6cee40491f2162937"
+  ]
+}

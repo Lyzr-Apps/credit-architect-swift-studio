@@ -1,0 +1,39 @@
+{
+  "agent_name": "Architecture Designer Agent",
+  "agent_id": "69844cdd688ff1cedc21f2c7",
+  "test_message": "I need a customer support chatbot that can answer questions from our help documentation and send follow-up emails to customers.",
+  "expected_purpose": "assistant",
+  "timestamp": "2026-02-05T07:57:49.409483",
+  "is_valid_json": true,
+  "validation_errors": [],
+  "actual_response": {
+    "status": "success",
+    "result": {
+      "agent_count": 2,
+      "session_count": 5,
+      "knowledge_bases": 1,
+      "tools": 1,
+      "rai_required": true,
+      "model_recommendations": [
+        {
+          "agent_role": "Customer Support Chatbot",
+          "model": "gpt-4o"
+        },
+        {
+          "agent_role": "Email Follow-up Agent",
+          "model": "gpt-4o-mini"
+        }
+      ],
+      "token_estimates": {
+        "input_tokens_per_session": 100,
+        "output_tokens_per_session": 150
+      },
+      "reasoning": "Two agents are needed to handle the customer queries and follow-ups separately, allowing for simultaneous management of multiple sessions. A knowledge base is required for document searching to assist with answering questions. The RAI requirement is indicated for content moderation of the customer interactions, and the model selections reflect the complexity of the tasks."
+    },
+    "metadata": {
+      "agent_name": "Architecture Designer Agent",
+      "timestamp": "2023-10-05T12:00:00Z"
+    }
+  },
+  "raw_response": "{\n  \"status\": \"success\",\n  \"result\": {\n    \"agent_count\": 2,\n    \"session_count\": 5,\n    \"knowledge_bases\": 1,\n    \"tools\": 1,\n    \"rai_required\": true,\n    \"model_recommendations\": [\n      {\"agent_role\": \"Customer Support Chatbot\", \"model\": \"gpt-4o\"},\n      {\"agent_role\": \"Email Follow-up Agent\", \"model\": \"gpt-4o-mini\"}\n    ],\n    \"token_estimates\": {\n      \"input_tokens_per_session\": 100,\n      \"output_tokens_per_session\": 150\n    },\n    \"reasoning\": \"Two agents are needed to handle the customer queries and follow-ups separately, allowing for simultaneous management of multiple sessions. A knowledge base is required for document searching to assist with answering questions. The RAI requirement is indicated for content moderation of the customer interactions, and the model selections reflect the complexity of the tasks.\"\n  },\n  \"metadata\": {\n    \"agent_name\": \"Architecture Designer Agent\",\n    \"timestamp\": \"2023-10-05T12:00:00Z\"\n  }\n}"
+}
